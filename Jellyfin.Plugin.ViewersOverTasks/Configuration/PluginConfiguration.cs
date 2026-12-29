@@ -10,6 +10,17 @@ public class PluginConfiguration : BasePluginConfiguration
 
     public bool HoldIntroSkipper { get; set; } = true;
 
+    public bool HoldChapterImages { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether refreshing the TV guide and channel lists waits to start.</summary>
+    public bool HoldLiveTv { get; set; } = true;
+
+    /// <summary>Gets or sets a value indicating whether library scans wait to start. Off, as new videos can show up later because of it.</summary>
+    public bool HoldLibraryScan { get; set; }
+
+    /// <summary>Gets or sets after how many hours a task that waits to start does so anyway. 0 means never.</summary>
+    public int StartAnywayAfterHours { get; set; } = 6;
+
     /// <summary>Gets or sets a value indicating whether a trickplay video still being worked on a minute after someone starts watching is stopped, and done again later.</summary>
     public bool StopRunning { get; set; } = true;
 

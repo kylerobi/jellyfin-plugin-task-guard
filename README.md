@@ -2,13 +2,17 @@
 
 Makes heavy background work wait while people are watching, so it doesn't compete with their video for the processor, graphics card and disks.
 
-What waits, each with its own switch:
+These pause between two videos and carry on from there, each with its own switch:
 
 - **Trickplay images** (the previews on the seek bar)
 - **Media segment scan** (intros, credits and so on, from any segment provider)
 - **Intro Skipper's own analysis**, if that plugin is installed
+- **Chapter images** (the Extract Chapter Images task)
 
-The work pauses between two videos and carries on from there. It doesn't start over.
+These can't pause halfway, so they wait to start:
+
+- **Live TV refreshes**: the TV guide, and refresh tasks that plugins add to the Live TV category
+- **Library scan**: the Scan Media Library task (off by default)
 
 Requires **Jellyfin 12**.
 
@@ -18,14 +22,17 @@ Requires **Jellyfin 12**.
 - Work carries on once nobody has watched for 2 minutes, which covers the gap between two episodes. The same wait applies after Jellyfin starts.
 - A trickplay video that is already being worked on gets one minute to finish after someone starts watching. Then it's stopped, and its images are made later from the start. Jellyfin can take about 20 seconds to stop it, and logs "Error creating trickplay images" for it. You can turn this off.
 - **Dashboard → Viewers Over Tasks** shows what is waiting. **Let it run now** lets everything run although someone is watching, until the next time nobody is.
-- A waiting task shows as running in Scheduled Tasks, and can be stopped there. If a task has a time limit, waiting counts towards it.
+- A task that waits to start does so anyway after 6 hours (you can change this), so the guide and library stay up to date. One that is already running when someone starts watching finishes first.
+- This also goes for tasks you start by hand. Use **Let it run now** if you don't want to wait.
+- A waiting task shows as running in Scheduled Tasks, and can be stopped there. If a task has a time limit, a pause counts towards it, but waiting to start doesn't.
 
 ## Good to know
 
-- If someone is always watching, the work never gets a turn. Use **Let it run now** then.
+- If someone is always watching, the work that pauses never gets a turn. Use **Let it run now** then.
 - If library scans make trickplay images in "Blocking" mode, those images don't wait, because new videos would stay out of the library until then.
 - Browsing the library without playing anything doesn't pause the work.
-- Library scans, chapter images and other tasks aren't held.
+- Holding the library scan delays new videos that only the scan finds. Folders with real-time monitoring aren't affected.
+- Chapter images made while a new video is added don't wait. Other tasks aren't held.
 
 ## Screenshot
 

@@ -9,13 +9,14 @@
         <div class="content-primary">
             <div class="verticalSection">
                 <h2 class="sectionTitle">Viewers Over Tasks</h2>
-                <p>While someone is watching a video, heavy background work waits. It carries on where it was once nobody is watching.</p>
+                <p>While someone is watching a video, heavy background work waits. It carries on once nobody is watching.</p>
                 <p id="vfState" role="status" style="font-weight:600;"></p>
                 <div id="vfWaiting" class="paperList" style="margin-bottom:1.5em;"></div>
                 <button is="emby-button" type="button" id="vfRun" class="raised block" style="display:none;"><span>Let it run now</span></button>
             </div>
             <form id="vfForm" class="verticalSection">
-                <h3 class="sectionTitle">What waits</h3>
+                <h3 class="sectionTitle">What pauses</h3>
+                <p class="fieldDescription">These pause between two videos and carry on from there.</p>
                 <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldTrickplay" /><span>Trickplay images</span></label>
                 <div class="checkboxContainer checkboxContainer-withDescription" style="margin-left:2em;">
                     <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="StopRunning" /><span>Stop the current video if it takes too long</span></label>
@@ -25,6 +26,21 @@
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldIntroSkipper" /><span>Intro Skipper analysis</span></label>
                     <div class="fieldDescription checkboxFieldDescription" id="vfIntro"></div>
+                </div>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldChapterImages" /><span>Chapter images</span></label>
+                <h3 class="sectionTitle">What waits to start</h3>
+                <p class="fieldDescription">These can't pause halfway. One that is already running when someone starts watching finishes first.</p>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldLiveTv" /><span>Live TV refreshes</span></label>
+                    <div class="fieldDescription checkboxFieldDescription">The TV guide, and the channel lists of Live TV plugins.</div>
+                </div>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldLibraryScan" /><span>Library scan</span></label>
+                    <div class="fieldDescription checkboxFieldDescription">New videos show up later if only this scan finds them. Folders Jellyfin watches for changes aren't affected.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="StartAnywayAfterHours" min="0" max="168" step="1" required label="Start anyway after waiting for (hours):" />
+                    <div class="fieldDescription">Keeps the guide and library up to date if someone is always watching. 0 means never.</div>
                 </div>
                 <h3 class="sectionTitle">When</h3>
                 <div class="inputContainer">
@@ -43,8 +59,8 @@
         (function () {
             var page = document.querySelector('#vfPage');
             var pluginId = 'd54f3616-b2e7-4bbb-bfb9-05654f477b0c';
-            var boxes = ['HoldTrickplay', 'StopRunning', 'HoldSegments', 'HoldIntroSkipper'];
-            var numbers = ['ResumeAfterMinutes', 'PausedMinutes'];
+            var boxes = ['HoldTrickplay', 'StopRunning', 'HoldSegments', 'HoldIntroSkipper', 'HoldChapterImages', 'HoldLiveTv', 'HoldLibraryScan'];
+            var numbers = ['ResumeAfterMinutes', 'PausedMinutes', 'StartAnywayAfterHours'];
             var timer = null;
             var runAnyway = false;
 
