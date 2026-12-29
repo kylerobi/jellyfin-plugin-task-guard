@@ -7,62 +7,81 @@
 <div id="vfPage" data-role="page" class="page type-interior pluginConfigurationPage">
     <div data-role="content">
         <div class="content-primary">
-            <div class="verticalSection">
-                <h2 class="sectionTitle">Viewers Over Tasks</h2>
-                <p>While someone is watching a video, heavy background work waits. It carries on once nobody is watching.</p>
-                <p id="vfState" role="status" style="font-weight:600;"></p>
-                <div id="vfWaiting" class="paperList" style="margin-bottom:1.5em;"></div>
-                <button is="emby-button" type="button" id="vfRun" class="raised block" style="display:none;"><span>Let it run now</span></button>
+            <style>
+                #vfPage .vf-tabs { display: flex; gap: .2em; margin: 0 0 1.4em; border-bottom: 1px solid rgba(128,128,128,.3); overflow-x: auto; scrollbar-width: none; }
+                #vfPage .vf-tabs button { flex: none; margin: 0 0 -1px; padding: .75em .95em; background: none; border: 0; border-bottom: 2px solid transparent; color: inherit; font: inherit; opacity: .75; cursor: pointer; }
+                #vfPage .vf-tabs button:hover, #vfPage .vf-tabs button:focus-visible { opacity: 1; background: rgba(128,128,128,.12); }
+                #vfPage .vf-tabs button[aria-selected="true"] { opacity: 1; border-bottom-color: currentColor; font-weight: 600; }
+                #vfPage [hidden] { display: none !important; }
+            </style>
+            <h2 class="sectionTitle">Viewers Over Tasks</h2>
+            <p>While someone is watching a video, heavy background work waits. It carries on once nobody is watching.</p>
+            <div class="vf-tabs" id="vfTabs" role="tablist">
+                <button type="button" role="tab" id="vfTabStatus" aria-controls="vfStatus" aria-selected="true">Status</button>
+                <button type="button" role="tab" id="vfTabWatching" aria-controls="vfWatching" aria-selected="false" tabindex="-1">While watching</button>
+                <button type="button" role="tab" id="vfTabRestarts" aria-controls="vfRestarts" aria-selected="false" tabindex="-1">Restarts and crashes</button>
             </div>
-            <div id="vfBlocked" class="verticalSection" style="display:none;">
-                <h3 class="sectionTitle">Kept from running</h3>
-                <p>Jellyfin crashed several times in a row while these tasks were running, so they don't start anymore. Allow one again once the cause is fixed.</p>
-                <div id="vfBlockedList" class="paperList" style="margin-bottom:1.5em;"></div>
+            <div id="vfStatus" role="tabpanel" aria-labelledby="vfTabStatus">
+                <div class="verticalSection">
+                    <p id="vfState" role="status" style="font-weight:600;"></p>
+                    <div id="vfWaiting" class="paperList" style="margin-bottom:1.5em;"></div>
+                    <button is="emby-button" type="button" id="vfRun" class="raised block" style="display:none;"><span>Let it run now</span></button>
+                </div>
+                <div id="vfBlocked" class="verticalSection" style="display:none;">
+                    <h3 class="sectionTitle">Kept from running</h3>
+                    <p>Jellyfin crashed several times in a row while these tasks were running, so they don't start anymore. Allow one again once the cause is fixed.</p>
+                    <div id="vfBlockedList" class="paperList" style="margin-bottom:1.5em;"></div>
+                </div>
             </div>
-            <form id="vfForm" class="verticalSection">
-                <h3 class="sectionTitle">What pauses</h3>
-                <p class="fieldDescription">These pause between two videos and carry on from there.</p>
-                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldTrickplay" /><span>Trickplay images</span></label>
-                <div class="checkboxContainer checkboxContainer-withDescription" style="margin-left:2em;">
-                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="StopRunning" /><span>Stop the current video if it takes too long</span></label>
-                    <div class="fieldDescription checkboxFieldDescription">The video being worked on gets one minute to finish after someone starts watching. If it's stopped, its images are made again later from the start.</div>
+            <form id="vfForm" class="verticalSection" hidden>
+                <div id="vfWatching" role="tabpanel" aria-labelledby="vfTabWatching" hidden>
+                    <h3 class="sectionTitle">Pauses between two videos</h3>
+                    <p class="fieldDescription">These carry on where they were.</p>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldTrickplay" /><span>Trickplay images</span></label>
+                    <div class="checkboxContainer checkboxContainer-withDescription" style="margin-left:2em;">
+                        <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="StopRunning" /><span>Stop the current video if it takes too long</span></label>
+                        <div class="fieldDescription checkboxFieldDescription">The video being worked on gets one minute to finish after someone starts watching. If it's stopped, its images are made again later from the start.</div>
+                    </div>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldSegments" /><span>Media segment scan</span></label>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldIntroSkipper" /><span>Intro Skipper analysis</span></label>
+                        <div class="fieldDescription checkboxFieldDescription" id="vfIntro"></div>
+                    </div>
+                    <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldChapterImages" /><span>Chapter images</span></label>
+                    <h3 class="sectionTitle">Waits to start</h3>
+                    <p class="fieldDescription">These can't pause halfway. One that is already running when someone starts watching finishes first.</p>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldLiveTv" /><span>Live TV refreshes</span></label>
+                        <div class="fieldDescription checkboxFieldDescription">The TV guide, and the channel lists of Live TV plugins.</div>
+                    </div>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldLibraryScan" /><span>Library scan</span></label>
+                        <div class="fieldDescription checkboxFieldDescription">New videos show up later if only this scan finds them. Folders Jellyfin watches for changes aren't affected.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="StartAnywayAfterHours" min="0" max="168" step="1" required label="Start anyway after waiting for (hours):" />
+                        <div class="fieldDescription">Keeps the guide and library up to date if someone is always watching. 0 means never.</div>
+                    </div>
+                    <h3 class="sectionTitle">Timing</h3>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="ResumeAfterMinutes" min="0" max="1440" step="1" required label="Carry on after nobody has watched for (minutes):" />
+                        <div class="fieldDescription">Leaves room for the break between two episodes. Also used after Jellyfin starts.</div>
+                    </div>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="PausedMinutes" min="0" max="1440" step="1" required label="A paused video counts as watching for (minutes):" />
+                    </div>
                 </div>
-                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldSegments" /><span>Media segment scan</span></label>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldIntroSkipper" /><span>Intro Skipper analysis</span></label>
-                    <div class="fieldDescription checkboxFieldDescription" id="vfIntro"></div>
-                </div>
-                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldChapterImages" /><span>Chapter images</span></label>
-                <h3 class="sectionTitle">What waits to start</h3>
-                <p class="fieldDescription">These can't pause halfway. One that is already running when someone starts watching finishes first.</p>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldLiveTv" /><span>Live TV refreshes</span></label>
-                    <div class="fieldDescription checkboxFieldDescription">The TV guide, and the channel lists of Live TV plugins.</div>
-                </div>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldLibraryScan" /><span>Library scan</span></label>
-                    <div class="fieldDescription checkboxFieldDescription">New videos show up later if only this scan finds them. Folders Jellyfin watches for changes aren't affected.</div>
-                </div>
-                <div class="inputContainer">
-                    <input is="emby-input" type="number" id="StartAnywayAfterHours" min="0" max="168" step="1" required label="Start anyway after waiting for (hours):" />
-                    <div class="fieldDescription">Keeps the guide and library up to date if someone is always watching. 0 means never.</div>
-                </div>
-                <h3 class="sectionTitle">When</h3>
-                <div class="inputContainer">
-                    <input is="emby-input" type="number" id="ResumeAfterMinutes" min="0" max="1440" step="1" required label="Carry on after nobody has watched for (minutes):" />
-                    <div class="fieldDescription">Leaves room for the break between two episodes. Also used after Jellyfin starts.</div>
-                </div>
-                <div class="inputContainer">
-                    <input is="emby-input" type="number" id="PausedMinutes" min="0" max="1440" step="1" required label="A paused video counts as watching for (minutes):" />
-                </div>
-                <h3 class="sectionTitle">After a restart or crash</h3>
-                <div class="checkboxContainer checkboxContainer-withDescription">
-                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RestartInterrupted" /><span>Start interrupted tasks again</span></label>
-                    <div class="fieldDescription checkboxFieldDescription">Tasks that were still running when Jellyfin stopped start again once nobody is watching. Tasks you cancelled stay cancelled.</div>
-                </div>
-                <div class="inputContainer">
-                    <input is="emby-input" type="number" id="BlockAfterCrashes" min="0" max="100" step="1" required label="Stop a task from running after this many crashes in a row:" />
-                    <div class="fieldDescription">Counts Jellyfin crashing while the task is running, whatever started it. You can allow the task again on this page. 0 means never.</div>
+                <div id="vfRestarts" role="tabpanel" aria-labelledby="vfTabRestarts" hidden>
+                    <h3 class="sectionTitle">After a restart</h3>
+                    <div class="checkboxContainer checkboxContainer-withDescription">
+                        <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RestartInterrupted" /><span>Start interrupted tasks again</span></label>
+                        <div class="fieldDescription checkboxFieldDescription">Tasks that were still running when Jellyfin stopped start again once nobody is watching. Tasks you cancelled stay cancelled.</div>
+                    </div>
+                    <h3 class="sectionTitle">Crash protection</h3>
+                    <div class="inputContainer">
+                        <input is="emby-input" type="number" id="BlockAfterCrashes" min="0" max="100" step="1" required label="Stop a task from running after this many crashes in a row:" />
+                        <div class="fieldDescription">Counts Jellyfin crashing while the task is running, whatever started it. You can allow the task again under Status. 0 means never.</div>
+                    </div>
                 </div>
                 <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
             </form>
@@ -79,6 +98,40 @@
             var runAnyway = false;
 
             function el(id) { return page.querySelector('#' + id); }
+
+            var tabs = Array.from(el('vfTabs').children);
+
+            function openTab(tab) {
+                tabs.forEach(function (t) {
+                    var on = t === tab;
+                    t.setAttribute('aria-selected', on);
+                    t.tabIndex = on ? 0 : -1;
+                    el(t.getAttribute('aria-controls')).hidden = !on;
+                });
+                el('vfForm').hidden = tab.id === 'vfTabStatus';
+                tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+
+            tabs.forEach(function (tab, i) {
+                tab.addEventListener('click', function () { openTab(tab); });
+                tab.addEventListener('keydown', function (e) {
+                    var step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+                    if (step) {
+                        e.preventDefault();
+                        var next = tabs[(i + step + tabs.length) % tabs.length];
+                        openTab(next);
+                        next.focus();
+                    }
+                });
+            });
+
+            // The browser can't point at a wrong number on a tab that isn't open, and wouldn't save either.
+            el('vfForm').addEventListener('invalid', function (e) {
+                var panel = e.target.closest('[role="tabpanel"]');
+                if (panel.hidden && !page.querySelector('[role="tabpanel"]:not([hidden]) input:invalid')) {
+                    openTab(el(panel.getAttribute('aria-labelledby')));
+                }
+            }, true);
 
             function call(method, path) {
                 return ApiClient.ajax({ type: method, url: ApiClient.getUrl('ViewersOverTasks' + (path || '')), dataType: 'json' });

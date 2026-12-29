@@ -52,11 +52,13 @@ Turn on **Start interrupted tasks again** to have tasks that were running when J
 - Holding the library scan delays new videos that only the scan finds. Folders with real-time monitoring aren't affected.
 - Chapter images made while a new video is added don't wait. Other tasks aren't held.
 
-## Screenshot
+## Screenshots
 
 From a stock Jellyfin 12.4 web client with no custom CSS.
 
-![Viewers Over Tasks page showing the work that is waiting](docs/screenshots/page.png)
+![Status tab: work that is waiting, and a task that is kept from running](docs/screenshots/page.png)
+
+![While watching tab: what pauses and what waits to start](docs/screenshots/settings.png)
 
 ## Install
 
