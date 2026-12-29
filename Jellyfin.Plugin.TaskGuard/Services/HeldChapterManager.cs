@@ -3,7 +3,7 @@ using MediaBrowser.Controller.Entities;
 using MediaBrowser.Controller.Providers;
 using MediaBrowser.Model.Entities;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 /// <summary>Stands in for Jellyfin's chapter manager. The chapter image task waits for viewers; everything else is passed on unchanged.</summary>
 public sealed class HeldChapterManager(IChapterManager jellyfin, ViewerGate gate) : IChapterManager

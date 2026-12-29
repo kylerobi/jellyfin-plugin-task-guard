@@ -1,14 +1,14 @@
-using Jellyfin.Plugin.ViewersOverTasks.Services;
+using Jellyfin.Plugin.TaskGuard.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Api;
+namespace Jellyfin.Plugin.TaskGuard.Api;
 
 /// <summary>Endpoints behind the plugin's Dashboard page. Administrators only.</summary>
 [ApiController]
 [Authorize(Policy = "RequiresElevation")]
-[Route("ViewersOverTasks")]
-public class ViewersOverTasksController(ViewerGate gate, InterruptedTasks tasks) : ControllerBase
+[Route("TaskGuard")]
+public class TaskGuardController(ViewerGate gate, InterruptedTasks tasks) : ControllerBase
 {
     [HttpGet]
     public ActionResult<GateStatus> GetStatus() => gate.GetStatus();

@@ -7,7 +7,7 @@ using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 /// <summary>
 /// Remembers which tasks are running. Starts those again that a restart or crash of Jellyfin cut off, and keeps a task from
@@ -26,7 +26,7 @@ public sealed class InterruptedTasks(ITaskManager tasks, ViewerGate gate, IAppli
 
     private static readonly string[] StopsServer = ["restart", "reboot", "shutdown"];
 
-    private readonly string _file = Path.Combine(paths.PluginConfigurationsPath, "ViewersOverTasks", "running.json");
+    private readonly string _file = Path.Combine(paths.PluginConfigurationsPath, "TaskGuard", "running.json");
     private readonly Lock _lock = new();
     private readonly Dictionary<string, Run> _running = new(StringComparer.Ordinal);
     private readonly HashSet<string> _restarting = new(StringComparer.Ordinal);
@@ -174,10 +174,10 @@ public sealed class InterruptedTasks(ITaskManager tasks, ViewerGate gate, IAppli
         {
             try
             {
-                await activity.CreateAsync(new ActivityLog($"Viewers Over Tasks stopped \"{task.Name}\" from running", "ViewersOverTasks", Guid.Empty)
+                await activity.CreateAsync(new ActivityLog($"Task Guard stopped \"{task.Name}\" from running", "TaskGuard", Guid.Empty)
                 {
                     LogSeverity = LogLevel.Error,
-                    ShortOverview = $"Jellyfin crashed {task.Crashes} times in a row while it was running. You can allow it again on the Viewers Over Tasks page.",
+                    ShortOverview = $"Jellyfin crashed {task.Crashes} times in a row while it was running. You can allow it again on the Task Guard page.",
                 }).ConfigureAwait(false);
             }
             catch (Exception ex)

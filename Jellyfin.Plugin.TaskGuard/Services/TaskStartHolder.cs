@@ -1,12 +1,12 @@
 using System.Diagnostics;
-using Jellyfin.Plugin.ViewersOverTasks.Configuration;
+using Jellyfin.Plugin.TaskGuard.Configuration;
 using MediaBrowser.Controller.Net;
 using MediaBrowser.Model.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 /// <summary>Keeps tasks that can't pause halfway from starting while someone is watching.</summary>
 /// <remarks>

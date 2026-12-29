@@ -1,7 +1,7 @@
 using System.Reflection;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 /// <summary>
 /// Stands in for the part of Intro Skipper that starts ffmpeg, so its analysis waits for viewers between two ffmpeg runs.

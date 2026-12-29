@@ -1,4 +1,4 @@
-using Jellyfin.Plugin.ViewersOverTasks.Services;
+using Jellyfin.Plugin.TaskGuard.Services;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Chapters;
 using MediaBrowser.Controller.MediaSegments;
@@ -6,12 +6,13 @@ using MediaBrowser.Controller.Plugins;
 using MediaBrowser.Controller.Trickplay;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Jellyfin.Plugin.ViewersOverTasks;
+namespace Jellyfin.Plugin.TaskGuard;
 
 public class ServiceRegistrator : IPluginServiceRegistrator
 {
     public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
     {
+        serviceCollection.AddHostedService<OldNameRemover>();
         serviceCollection.AddSingleton<ViewerGate>();
         serviceCollection.AddHostedService(provider => provider.GetRequiredService<ViewerGate>());
 

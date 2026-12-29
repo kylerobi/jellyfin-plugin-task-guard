@@ -4,7 +4,7 @@ using MediaBrowser.Controller.MediaSegments;
 using MediaBrowser.Model.Configuration;
 using MediaBrowser.Model.MediaSegments;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 /// <summary>Stands in for Jellyfin's media segment manager. Looking for segments waits for viewers; everything else is passed on unchanged.</summary>
 public sealed class HeldSegmentManager(IMediaSegmentManager jellyfin, ViewerGate gate) : IMediaSegmentManager

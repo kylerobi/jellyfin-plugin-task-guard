@@ -1,11 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 public static class Wrapping
 {
     /// <summary>The key each original service is kept under.</summary>
-    public const string OriginalKey = "ViewersOverTasks.Original";
+    public const string OriginalKey = "TaskGuard.Original";
 
     /// <summary>Puts a stand-in in front of a registered service. Does nothing when the service isn't registered.</summary>
     public static bool Wrap(IServiceCollection services, Type service, Func<object, IServiceProvider, object> standIn)

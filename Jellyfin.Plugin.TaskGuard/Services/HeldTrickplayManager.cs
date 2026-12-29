@@ -6,7 +6,7 @@ using MediaBrowser.Model.Configuration;
 using Jellyfin.Database.Implementations.Entities;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 /// <summary>Stands in for Jellyfin's trickplay manager. Making images waits for viewers; everything else is passed on unchanged.</summary>
 public sealed class HeldTrickplayManager(

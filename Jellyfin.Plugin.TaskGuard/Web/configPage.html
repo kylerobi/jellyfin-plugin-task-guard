@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <title>Viewers Over Tasks</title>
+    <title>Task Guard</title>
 </head>
 <body>
 <div id="vfPage" data-role="page" class="page type-interior pluginConfigurationPage">
@@ -14,8 +14,8 @@
                 #vfPage .vf-tabs button[aria-selected="true"] { opacity: 1; border-bottom-color: currentColor; font-weight: 600; }
                 #vfPage [hidden] { display: none !important; }
             </style>
-            <h2 class="sectionTitle">Viewers Over Tasks</h2>
-            <p>While someone is watching a video, heavy background work waits. It carries on once nobody is watching.</p>
+            <h2 class="sectionTitle">Task Guard</h2>
+            <p>While someone is watching a video, heavy background work waits. It carries on once nobody is watching. Tasks that keep crashing Jellyfin are stopped.</p>
             <div class="vf-tabs" id="vfTabs" role="tablist">
                 <button type="button" role="tab" id="vfTabStatus" aria-controls="vfStatus" aria-selected="true">Status</button>
                 <button type="button" role="tab" id="vfTabWatching" aria-controls="vfWatching" aria-selected="false" tabindex="-1">While watching</button>
@@ -134,7 +134,7 @@
             }, true);
 
             function call(method, path) {
-                return ApiClient.ajax({ type: method, url: ApiClient.getUrl('ViewersOverTasks' + (path || '')), dataType: 'json' });
+                return ApiClient.ajax({ type: method, url: ApiClient.getUrl('TaskGuard' + (path || '')), dataType: 'json' });
             }
 
             function render(status) {

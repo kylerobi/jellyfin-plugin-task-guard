@@ -1,6 +1,6 @@
 using MediaBrowser.Model.Plugins;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Configuration;
+namespace Jellyfin.Plugin.TaskGuard.Configuration;
 
 public class PluginConfiguration : BasePluginConfiguration
 {
