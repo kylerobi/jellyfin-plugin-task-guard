@@ -8,7 +8,7 @@ namespace Jellyfin.Plugin.ViewersOverTasks.Api;
 [ApiController]
 [Authorize(Policy = "RequiresElevation")]
 [Route("ViewersOverTasks")]
-public class ViewersOverTasksController(ViewerGate gate) : ControllerBase
+public class ViewersOverTasksController(ViewerGate gate, InterruptedTasks tasks) : ControllerBase
 {
     [HttpGet]
     public ActionResult<GateStatus> GetStatus() => gate.GetStatus();
@@ -18,6 +18,16 @@ public class ViewersOverTasksController(ViewerGate gate) : ControllerBase
     {
         gate.SetRunAnyway(true);
         return gate.GetStatus();
+    }
+
+    [HttpGet("Blocked")]
+    public ActionResult<IReadOnlyList<BlockedTask>> GetBlocked() => Ok(tasks.GetBlocked());
+
+    [HttpDelete("Blocked")]
+    public ActionResult<IReadOnlyList<BlockedTask>> Allow([FromQuery] string key)
+    {
+        tasks.Allow(key);
+        return Ok(tasks.GetBlocked());
     }
 
     [HttpDelete("RunAnyway")]

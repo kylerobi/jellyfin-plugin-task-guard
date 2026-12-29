@@ -16,7 +16,8 @@ public class ServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddHostedService(provider => provider.GetRequiredService<ViewerGate>());
 
         // Before the holder, which keeps later listeners waiting as long as it holds a task.
-        serviceCollection.AddHostedService<InterruptedTasks>();
+        serviceCollection.AddSingleton<InterruptedTasks>();
+        serviceCollection.AddHostedService(provider => provider.GetRequiredService<InterruptedTasks>());
         serviceCollection.AddHostedService<TaskStartHolder>();
         Wrapping.Wrap(serviceCollection, typeof(ITrickplayManager), (inner, provider) => ActivatorUtilities.CreateInstance<HeldTrickplayManager>(provider, inner));
         Wrapping.Wrap(serviceCollection, typeof(IMediaSegmentManager), (inner, provider) => ActivatorUtilities.CreateInstance<HeldSegmentManager>(provider, inner));

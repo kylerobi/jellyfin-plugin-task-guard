@@ -13,7 +13,7 @@ namespace Jellyfin.Plugin.ViewersOverTasks.Services;
 /// Jellyfin announces a task on the task's own thread, right before running it, so not returning from the announcement holds it.
 /// The task counts as running meanwhile, so it can be cancelled as usual. An exception from here would leave it stuck for good.
 /// </remarks>
-public sealed class TaskStartHolder(ITaskManager tasks, ViewerGate gate, IServiceProvider services, ILogger<TaskStartHolder> logger) : IHostedService
+public sealed class TaskStartHolder(ITaskManager tasks, ViewerGate gate, InterruptedTasks running, IServiceProvider services, ILogger<TaskStartHolder> logger) : IHostedService
 {
     // Jellyfin gives a task two seconds to end when the server stops.
     private static readonly TimeSpan LookEvery = TimeSpan.FromMilliseconds(500);
@@ -54,6 +54,19 @@ public sealed class TaskStartHolder(ITaskManager tasks, ViewerGate gate, IServic
         catch (Exception ex)
         {
             logger.LogError(ex, "Couldn't make a task wait; it starts now");
+        }
+
+        try
+        {
+            // A task that was cancelled meanwhile has nothing left to do.
+            if (e.Argument.State == TaskState.Running)
+            {
+                running.Working(e.Argument.ScheduledTask.Key);
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Couldn't note that a task has started");
         }
     }
 

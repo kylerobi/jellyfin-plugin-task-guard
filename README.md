@@ -26,6 +26,15 @@ Requires **Jellyfin 12**.
 - This also goes for tasks you start by hand. Use **Let it run now** if you don't want to wait.
 - A waiting task shows as running in Scheduled Tasks, and can be stopped there. If a task has a time limit, a pause counts towards it, but waiting to start doesn't.
 
+## Tasks that crash Jellyfin
+
+If Jellyfin crashes twice in a row while the same task is running, that task no longer runs, on schedule or by hand. The Dashboard shows an alert, and the plugin's page lists the task with an **Allow again** button.
+
+- The count starts over once the task finishes normally. You can change the number of crashes, or turn this off with 0.
+- Stopping or restarting Jellyfin doesn't count, and neither does the whole computer going down (on Linux).
+- Every task running at that moment is counted, because the plugin can't tell which one caused the crash. Killing the Jellyfin process looks like a crash too.
+- A blocked task shows as cancelled in Scheduled Tasks. Jellyfin can't refuse to start a task, so the plugin starts it already cancelled.
+
 ## Interrupted tasks
 
 Turn on **Start interrupted tasks again** to have tasks that were running when Jellyfin stopped or crashed start again after the restart. It's off by default.

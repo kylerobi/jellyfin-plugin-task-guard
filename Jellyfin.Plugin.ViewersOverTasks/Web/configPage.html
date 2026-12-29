@@ -14,6 +14,11 @@
                 <div id="vfWaiting" class="paperList" style="margin-bottom:1.5em;"></div>
                 <button is="emby-button" type="button" id="vfRun" class="raised block" style="display:none;"><span>Let it run now</span></button>
             </div>
+            <div id="vfBlocked" class="verticalSection" style="display:none;">
+                <h3 class="sectionTitle">Kept from running</h3>
+                <p>Jellyfin crashed several times in a row while these tasks were running, so they don't start anymore. Allow one again once the cause is fixed.</p>
+                <div id="vfBlockedList" class="paperList" style="margin-bottom:1.5em;"></div>
+            </div>
             <form id="vfForm" class="verticalSection">
                 <h3 class="sectionTitle">What pauses</h3>
                 <p class="fieldDescription">These pause between two videos and carry on from there.</p>
@@ -50,10 +55,14 @@
                 <div class="inputContainer">
                     <input is="emby-input" type="number" id="PausedMinutes" min="0" max="1440" step="1" required label="A paused video counts as watching for (minutes):" />
                 </div>
-                <h3 class="sectionTitle">After a restart</h3>
+                <h3 class="sectionTitle">After a restart or crash</h3>
                 <div class="checkboxContainer checkboxContainer-withDescription">
                     <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RestartInterrupted" /><span>Start interrupted tasks again</span></label>
                     <div class="fieldDescription checkboxFieldDescription">Tasks that were still running when Jellyfin stopped start again once nobody is watching. Tasks you cancelled stay cancelled.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="BlockAfterCrashes" min="0" max="100" step="1" required label="Stop a task from running after this many crashes in a row:" />
+                    <div class="fieldDescription">Counts Jellyfin crashing while the task is running, whatever started it. You can allow the task again on this page. 0 means never.</div>
                 </div>
                 <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
             </form>
@@ -65,7 +74,7 @@
             var page = document.querySelector('#vfPage');
             var pluginId = 'd54f3616-b2e7-4bbb-bfb9-05654f477b0c';
             var boxes = ['HoldTrickplay', 'StopRunning', 'HoldSegments', 'HoldIntroSkipper', 'HoldChapterImages', 'HoldLiveTv', 'HoldLibraryScan', 'RestartInterrupted'];
-            var numbers = ['ResumeAfterMinutes', 'PausedMinutes', 'StartAnywayAfterHours'];
+            var numbers = ['ResumeAfterMinutes', 'PausedMinutes', 'StartAnywayAfterHours', 'BlockAfterCrashes'];
             var timer = null;
             var runAnyway = false;
 
@@ -111,7 +120,40 @@
                     : "Intro Skipper wasn't found, so this does nothing.";
             }
 
+            function renderBlocked(tasks) {
+                var list = el('vfBlockedList');
+                list.textContent = '';
+                el('vfBlocked').style.display = tasks.length ? '' : 'none';
+                tasks.forEach(function (task) {
+                    var item = document.createElement('div');
+                    item.className = 'listItem';
+                    var body = document.createElement('div');
+                    body.className = 'listItemBody two-line';
+                    var title = document.createElement('div');
+                    title.className = 'listItemBodyText';
+                    title.textContent = task.Name;
+                    var why = document.createElement('div');
+                    why.className = 'listItemBodyText secondary';
+                    why.textContent = task.Crashes === 1 ? '1 crash' : task.Crashes + ' crashes in a row';
+                    var allow = document.createElement('button');
+                    allow.type = 'button';
+                    allow.className = 'raised emby-button';
+                    allow.textContent = 'Allow again';
+                    allow.addEventListener('click', function () {
+                        call('DELETE', '/Blocked?key=' + encodeURIComponent(task.Key)).then(renderBlocked, function () {
+                            Dashboard.alert("That didn't work. Check that Jellyfin is running and try again.");
+                        });
+                    });
+                    body.appendChild(title);
+                    body.appendChild(why);
+                    item.appendChild(body);
+                    item.appendChild(allow);
+                    list.appendChild(item);
+                });
+            }
+
             function refresh() {
+                call('GET', '/Blocked').then(renderBlocked, function () { });
                 return call('GET').then(render, function () { el('vfState').textContent = "Jellyfin isn't answering."; });
             }
 

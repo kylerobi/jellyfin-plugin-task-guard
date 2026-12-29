@@ -12,6 +12,7 @@ Jellyfin plugin (C#, `Jellyfin.Plugin.ViewersOverTasks/`) that makes trickplay i
 - `IntroSkipperProxy` finds `IFFmpegService` by name and wraps it with `DispatchProxy`. Plugins register in name order, so this plugin's name must sort after "Intro Skipper".
 - `TaskStartHolder` holds tasks without a service to wrap by not returning from `ITaskManager.TaskExecuting`, which runs on the task's own thread before it. It must never throw (the task would stay "running" for good) and must notice a cancel within 2 seconds (server stop). Wrapping the tasks themselves doesn't work: Jellyfin finds them by their type.
 - `InterruptedTasks` keeps the running tasks in `plugins/configurations/ViewersOverTasks/running.json`, because Jellyfin records "Aborted" only after an orderly stop. It must subscribe before `TaskStartHolder`. A task that brings the server down again isn't started a third time; keep that check.
+- `InterruptedTasks` also counts crashes per task (`Working` runs left in the file without an orderly stop, same boot) and keeps a task from running by cancelling it before it starts. The counting is done in `StartAsync`, before any startup task can crash Jellyfin again.
 - `HeldChapterManager` only waits when `saveChapters` is true: that's the task. Without it, it's a new video being read.
 - Not held on purpose: the keyframe extractor, as playback uses the same service.
 - Titles on the page are only set with `textContent`.

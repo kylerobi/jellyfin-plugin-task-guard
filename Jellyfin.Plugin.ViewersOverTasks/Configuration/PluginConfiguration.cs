@@ -24,6 +24,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets a value indicating whether tasks that were running when Jellyfin stopped are started again.</summary>
     public bool RestartInterrupted { get; set; }
 
+    /// <summary>Gets or sets after how many crashes in a row while a task was running that task is kept from running. 0 means never.</summary>
+    public int BlockAfterCrashes { get; set; } = 2;
+
     /// <summary>Gets or sets a value indicating whether a trickplay video still being worked on a minute after someone starts watching is stopped, and done again later.</summary>
     public bool StopRunning { get; set; } = true;
 
