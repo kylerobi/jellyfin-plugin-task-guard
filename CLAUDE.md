@@ -1,0 +1,28 @@
+# Working on this repository
+
+Jellyfin plugin (C#, `Jellyfin.Plugin.ViewersOverTasks/`) that makes trickplay images, media segment scans and Intro Skipper's analysis wait while someone is watching. Targets **Jellyfin 12 / .NET 10 only**. See README.md.
+
+## How it works
+
+- `Wrapping.Wrap` puts a stand-in in front of a registered service and keeps the original under a key. If the service isn't there, nothing changes.
+- `ViewerGate` decides whether work waits. All changes of state go through `Update`, under its lock. It fetches `ISessionManager` late, because that depends on `ITrickplayManager` through `IDtoService`: injecting it is a circular dependency.
+- `HeldTrickplayManager` lets one video in at a time. Jellyfin's own queue has a lock inside, so videos already past the gate (a library scan can add hundreds) would run on while someone watches.
+- Don't freeze ffmpeg (SIGSTOP): Jellyfin kills it when no new image appears in time. A video is cancelled and done again instead. Jellyfin swallows that cancellation, so check the token, not the exception.
+- After a cancelled video with "save next to media", `RemoveLeftovers` deletes the folder holding only `.jellyfin-trickplay`. Otherwise Jellyfin takes it for finished images.
+- `IntroSkipperProxy` finds `IFFmpegService` by name and wraps it with `DispatchProxy`. Plugins register in name order, so this plugin's name must sort after "Intro Skipper".
+- Titles on the page are only set with `textContent`.
+
+## Testing
+
+- `jellyfin/jellyfin:latest` in Docker with the DLL in `/config/plugins/ViewersOverTasks_<v>/`, next to Intro Skipper built from its source. A viewer can be faked with `POST /Sessions/Playing`, `/Progress` and `/Stopped`; set `ResumeAfterMinutes` to 0 to go faster.
+- Check: all three wait and carry on, cancelling a waiting task, stopping the server while work waits, paused videos, Let it run now, a switch turned off while waiting, a long video being stopped and done again, a scan of hundreds of videos with trickplay during scans (both modes), and running without Intro Skipper.
+- Jellyfin deletes a video's trickplay images when the file's date changes, so copy test media with its dates.
+
+## Test builds and releases
+
+- Test builds go through the KyleRobi Beta catalog: ask the maintainer, then push the commit to `beta`. Open a PR only after they confirm it works. Builds are numbered `<latest release>.<100 + commit count>` (`0.1.0.<n>` before the first release).
+- Releases happen after the PR is merged, from the latest `main`, only after asking the maintainer and getting a yes each time:
+  `gh api -X POST repos/kylerobi/jellyfin-plugin-viewers-over-tasks/actions/workflows/build.yml/dispatches -f ref=main -f 'inputs[release_version]=X.Y.Z' -f 'inputs[changelog]=What changed, for people updating'`
+- After any beta or release, refresh the catalog: `gh api -X POST repos/kylerobi/jellyfin-plugin-repo/actions/workflows/update-catalog.yml/dispatches -f ref=main`.
+- Never delete or recreate a release after the workflow ran, and never edit `manifest.json` by hand except to remove a broken entry or reword a changelog. A release's version can't be reused.
+- Changelogs are for users, in plain words (`Changelog:` lines in commit messages; `Changelog: none` to skip).

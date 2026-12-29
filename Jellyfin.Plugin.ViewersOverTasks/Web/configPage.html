@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Viewers Over Tasks</title>
+</head>
+<body>
+<div id="vfPage" data-role="page" class="page type-interior pluginConfigurationPage">
+    <div data-role="content">
+        <div class="content-primary">
+            <div class="verticalSection">
+                <h2 class="sectionTitle">Viewers Over Tasks</h2>
+                <p>While someone is watching a video, heavy background work waits. It carries on where it was once nobody is watching.</p>
+                <p id="vfState" role="status" style="font-weight:600;"></p>
+                <div id="vfWaiting" class="paperList" style="margin-bottom:1.5em;"></div>
+                <button is="emby-button" type="button" id="vfRun" class="raised block" style="display:none;"><span>Let it run now</span></button>
+            </div>
+            <form id="vfForm" class="verticalSection">
+                <h3 class="sectionTitle">What waits</h3>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldTrickplay" /><span>Trickplay images</span></label>
+                <div class="checkboxContainer checkboxContainer-withDescription" style="margin-left:2em;">
+                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="StopRunning" /><span>Stop the current video if it takes too long</span></label>
+                    <div class="fieldDescription checkboxFieldDescription">The video being worked on gets one minute to finish after someone starts watching. If it's stopped, its images are made again later from the start.</div>
+                </div>
+                <label class="checkboxContainer"><input is="emby-checkbox" type="checkbox" id="HoldSegments" /><span>Media segment scan</span></label>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="HoldIntroSkipper" /><span>Intro Skipper analysis</span></label>
+                    <div class="fieldDescription checkboxFieldDescription" id="vfIntro"></div>
+                </div>
+                <h3 class="sectionTitle">When</h3>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="ResumeAfterMinutes" min="0" max="1440" step="1" required label="Carry on after nobody has watched for (minutes):" />
+                    <div class="fieldDescription">Leaves room for the break between two episodes. Also used after Jellyfin starts.</div>
+                </div>
+                <div class="inputContainer">
+                    <input is="emby-input" type="number" id="PausedMinutes" min="0" max="1440" step="1" required label="A paused video counts as watching for (minutes):" />
+                </div>
+                <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
+            </form>
+        </div>
+    </div>
+
+    <script type="text/javascript">
+        (function () {
+            var page = document.querySelector('#vfPage');
+            var pluginId = 'd54f3616-b2e7-4bbb-bfb9-05654f477b0c';
+            var boxes = ['HoldTrickplay', 'StopRunning', 'HoldSegments', 'HoldIntroSkipper'];
+            var numbers = ['ResumeAfterMinutes', 'PausedMinutes'];
+            var timer = null;
+            var runAnyway = false;
+
+            function el(id) { return page.querySelector('#' + id); }
+
+            function call(method, path) {
+                return ApiClient.ajax({ type: method, url: ApiClient.getUrl('ViewersOverTasks' + (path || '')), dataType: 'json' });
+            }
+
+            function render(status) {
+                var people = status.Watching === 1 ? '1 person is watching' : status.Watching + ' people are watching';
+                runAnyway = status.RunAnyway;
+                el('vfState').textContent = runAnyway
+                    ? 'Running although someone is watching, until the next time nobody is.'
+                    : !status.Held ? 'Nobody is watching. Background work can run.'
+                        : status.Watching ? people + '. Background work waits.'
+                            : 'Nobody is watching now. Background work carries on soon.';
+
+                // Titles come from the library, so they are only ever set as text.
+                var list = el('vfWaiting');
+                list.textContent = '';
+                status.Waiting.forEach(function (work) {
+                    var item = document.createElement('div');
+                    item.className = 'listItem';
+                    var body = document.createElement('div');
+                    body.className = 'listItemBody two-line';
+                    var title = document.createElement('div');
+                    title.className = 'listItemBodyText';
+                    title.textContent = work.Kind;
+                    var next = document.createElement('div');
+                    next.className = 'listItemBodyText secondary';
+                    next.textContent = work.Next ? 'Waiting. Next: ' + work.Next : 'Waiting';
+                    body.appendChild(title);
+                    body.appendChild(next);
+                    item.appendChild(body);
+                    list.appendChild(item);
+                });
+
+                el('vfRun').style.display = status.Held || runAnyway ? '' : 'none';
+                el('vfRun').querySelector('span').textContent = runAnyway ? 'Wait for viewers again' : 'Let it run now';
+                el('vfIntro').textContent = status.IntroSkipper
+                    ? 'The analysis Intro Skipper does by itself, outside the media segment scan.'
+                    : "Intro Skipper wasn't found, so this does nothing.";
+            }
+
+            function refresh() {
+                return call('GET').then(render, function () { el('vfState').textContent = "Jellyfin isn't answering."; });
+            }
+
+            el('vfRun').addEventListener('click', function () {
+                call(runAnyway ? 'DELETE' : 'POST', '/RunAnyway').then(render, function () {
+                    Dashboard.alert("That didn't work. Check that Jellyfin is running and try again.");
+                });
+            });
+
+            el('vfForm').addEventListener('submit', function (e) {
+                e.preventDefault();
+                Dashboard.showLoadingMsg();
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    boxes.forEach(function (id) { config[id] = el(id).checked; });
+                    numbers.forEach(function (id) { config[id] = parseInt(el(id).value, 10) || 0; });
+                    return ApiClient.updatePluginConfiguration(pluginId, config);
+                }).then(function (result) {
+                    Dashboard.processPluginConfigurationUpdateResult(result);
+                    refresh();
+                }, function () {
+                    Dashboard.hideLoadingMsg();
+                    Dashboard.alert("That wasn't saved. Try again.");
+                });
+            });
+
+            page.addEventListener('pageshow', function () {
+                ApiClient.getPluginConfiguration(pluginId).then(function (config) {
+                    boxes.forEach(function (id) { el(id).checked = config[id]; });
+                    numbers.forEach(function (id) { el(id).value = config[id]; });
+                });
+                clearInterval(timer);
+                refresh();
+                timer = setInterval(function () {
+                    if (!document.body.contains(page)) {
+                        clearInterval(timer);
+                        return;
+                    }
+
+                    refresh();
+                }, 5000);
+            });
+            page.addEventListener('pagehide', function () { clearInterval(timer); });
+        })();
+    </script>
+</div>
+</body>
+</html>
