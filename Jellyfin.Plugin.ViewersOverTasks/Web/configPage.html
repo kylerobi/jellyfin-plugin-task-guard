@@ -50,6 +50,11 @@
                 <div class="inputContainer">
                     <input is="emby-input" type="number" id="PausedMinutes" min="0" max="1440" step="1" required label="A paused video counts as watching for (minutes):" />
                 </div>
+                <h3 class="sectionTitle">After a restart</h3>
+                <div class="checkboxContainer checkboxContainer-withDescription">
+                    <label class="emby-checkbox-label"><input is="emby-checkbox" type="checkbox" id="RestartInterrupted" /><span>Start interrupted tasks again</span></label>
+                    <div class="fieldDescription checkboxFieldDescription">Tasks that were still running when Jellyfin stopped start again once nobody is watching. Tasks you cancelled stay cancelled.</div>
+                </div>
                 <button is="emby-button" type="submit" class="raised button-submit block"><span>Save</span></button>
             </form>
         </div>
@@ -59,7 +64,7 @@
         (function () {
             var page = document.querySelector('#vfPage');
             var pluginId = 'd54f3616-b2e7-4bbb-bfb9-05654f477b0c';
-            var boxes = ['HoldTrickplay', 'StopRunning', 'HoldSegments', 'HoldIntroSkipper', 'HoldChapterImages', 'HoldLiveTv', 'HoldLibraryScan'];
+            var boxes = ['HoldTrickplay', 'StopRunning', 'HoldSegments', 'HoldIntroSkipper', 'HoldChapterImages', 'HoldLiveTv', 'HoldLibraryScan', 'RestartInterrupted'];
             var numbers = ['ResumeAfterMinutes', 'PausedMinutes', 'StartAnywayAfterHours'];
             var timer = null;
             var runAnyway = false;
@@ -92,7 +97,7 @@
                     title.textContent = work.Kind;
                     var next = document.createElement('div');
                     next.className = 'listItemBodyText secondary';
-                    next.textContent = work.Next ? 'Waiting. Next: ' + work.Next : 'Waiting';
+                    next.textContent = work.Next ? 'Waiting. Next: ' + work.Next + (work.Count > 1 ? ' (and ' + (work.Count - 1) + ' more)' : '') : 'Waiting';
                     body.appendChild(title);
                     body.appendChild(next);
                     item.appendChild(body);

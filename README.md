@@ -26,6 +26,15 @@ Requires **Jellyfin 12**.
 - This also goes for tasks you start by hand. Use **Let it run now** if you don't want to wait.
 - A waiting task shows as running in Scheduled Tasks, and can be stopped there. If a task has a time limit, a pause counts towards it, but waiting to start doesn't.
 
+## Interrupted tasks
+
+Turn on **Start interrupted tasks again** to have tasks that were running when Jellyfin stopped or crashed start again after the restart. It's off by default.
+
+- They start once nobody is watching, at least a minute after Jellyfin starts.
+- A task starts from its beginning. Trickplay, media segment and chapter image tasks skip what they already finished; a library scan goes through everything again.
+- Tasks you cancelled, and tasks that restart or shut down the server, aren't started again.
+- If Jellyfin crashes during a task that was started again, or stops within 2 minutes of it, that task is left alone until its next scheduled run, so it can't cause a restart loop.
+
 ## Good to know
 
 - If someone is always watching, the work that pauses never gets a turn. Use **Let it run now** then.

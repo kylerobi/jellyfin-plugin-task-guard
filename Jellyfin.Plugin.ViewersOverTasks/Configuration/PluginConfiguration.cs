@@ -21,6 +21,9 @@ public class PluginConfiguration : BasePluginConfiguration
     /// <summary>Gets or sets after how many hours a task that waits to start does so anyway. 0 means never.</summary>
     public int StartAnywayAfterHours { get; set; } = 6;
 
+    /// <summary>Gets or sets a value indicating whether tasks that were running when Jellyfin stopped are started again.</summary>
+    public bool RestartInterrupted { get; set; }
+
     /// <summary>Gets or sets a value indicating whether a trickplay video still being worked on a minute after someone starts watching is stopped, and done again later.</summary>
     public bool StopRunning { get; set; } = true;
 
