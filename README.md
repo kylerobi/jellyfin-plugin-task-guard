@@ -69,8 +69,8 @@ From a stock Jellyfin 12.4 web client with no custom CSS.
 ## Install
 
 1. In Jellyfin, open **Dashboard → Plugins → Repositories** and add:
-   - Name: `KyleRobi Beta`
-   - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest-beta.json`
+   - Name: `KyleRobi`
+   - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest.json`
 2. Install **Task Guard** from the catalog and restart Jellyfin.
 
 ## Security
