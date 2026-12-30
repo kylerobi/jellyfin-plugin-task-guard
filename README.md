@@ -73,6 +73,8 @@ From a stock Jellyfin 12.4 web client with no custom CSS.
    - URL: `https://raw.githubusercontent.com/kylerobi/jellyfin-plugin-repo/main/manifest.json`
 2. Install **Task Guard** from the catalog and restart Jellyfin.
 
+**Tabs and Menus:** Task Guard is meant to run together with [Tabs and Menus](https://github.com/kylerobi/jellyfin-plugin-tabs-and-menus). If that plugin is missing, the settings page offers to install it; if you still have Custom Tabs, it offers to replace it and keeps your tabs and settings. Task Guard works without it too.
+
 ## Security
 
 The plugin's page and endpoints need an administrator. It makes no requests to other servers.
