@@ -1,12 +1,12 @@
 using System.Collections.Concurrent;
 using Jellyfin.Data.Enums;
-using Jellyfin.Plugin.ViewersOverTasks.Configuration;
+using Jellyfin.Plugin.TaskGuard.Configuration;
 using MediaBrowser.Controller.Session;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Jellyfin.Plugin.ViewersOverTasks.Services;
+namespace Jellyfin.Plugin.TaskGuard.Services;
 
 /// <summary>Knows whether anyone is watching, and keeps background work waiting while they are.</summary>
 /// <remarks>The session manager is fetched late: it depends, through other services, on the trickplay manager that waits here.</remarks>

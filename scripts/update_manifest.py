@@ -2,8 +2,8 @@
 """Add (or replace) one version entry in the Jellyfin plugin repository manifest.
 
 Used by the release workflow:
-  update_manifest.py manifest.json --version 1.0.1.0 --zip viewers-over-tasks_1.0.1.0.zip \
-      --url https://github.com/OWNER/REPO/releases/download/v1.0.1/viewers-over-tasks_1.0.1.0.zip \
+  update_manifest.py manifest.json --version 1.0.1.0 --zip task-guard_1.0.1.0.zip \
+      --url https://github.com/OWNER/REPO/releases/download/v1.0.1/task-guard_1.0.1.0.zip \
       --target-abi 12.0.0.0 --changelog "- Fixes ..."
 """
 import argparse
@@ -12,7 +12,14 @@ import hashlib
 import json
 import re
 
-GUID = "acec5daf-9f9c-442d-a8b0-b2ed75a30a9d"
+GUID = "d54f3616-b2e7-4bbb-bfb9-05654f477b0c"
+
+# Shown in the plugin catalog. Set with every version, so a change here reaches both manifests.
+NAME = "Task Guard"
+OVERVIEW = "Makes heavy tasks wait while people are watching, and stops tasks that keep crashing Jellyfin."
+DESCRIPTION = (
+    "Keeps background tasks from getting in the way. Trickplay and chapter images, media segment scans and Intro Skipper's analysis pause while someone is watching a video, and Live TV refreshes and library scans can wait to start. A task that keeps crashing Jellyfin is kept from running, and tasks that a restart interrupted can start again. A Dashboard page shows what is waiting, and can let it run anyway."
+)
 
 
 def main() -> None:
@@ -40,6 +47,8 @@ def main() -> None:
     package = next((pkg for pkg in manifest if pkg.get("guid") == GUID), None)
     if package is None:
         raise SystemExit(f"no package with guid {GUID} in {a.manifest}")
+
+    package.update(name=NAME, overview=OVERVIEW, description=DESCRIPTION)
 
     entry = {
         "version": a.version,
