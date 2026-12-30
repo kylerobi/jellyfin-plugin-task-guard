@@ -32,3 +32,7 @@ Jellyfin plugin (C#, `Jellyfin.Plugin.TaskGuard/`) that makes trickplay images, 
 - After any beta or release, refresh the catalog: `gh api -X POST repos/kylerobi/jellyfin-plugin-repo/actions/workflows/update-catalog.yml/dispatches -f ref=main`.
 - Never delete or recreate a release after the workflow ran, and never edit `manifest.json` by hand except to remove a broken entry or reword a changelog. A release's version can't be reused.
 - Changelogs are for users, in plain words (`Changelog:` lines in commit messages; `Changelog: none` to skip).
+
+## Tabs and Menus notice
+
+The settings page starts with a notice that asks for the Tabs and Menus plugin (`needsTabsAndMenus`). Every plugin of the catalog has the same block; its source is `docs/needs-tabs-and-menus.html` in jellyfin-plugin-tabs-and-menus. Change it there first, then copy it.
